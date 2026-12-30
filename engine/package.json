@@ -1,0 +1,16 @@
+{
+  "name": "fanqie-uploader-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "番茄小说作家后台批量上传自动化引擎",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check browser.js && node --check fanqie.js && node --check chapters.js && node --check job.js && node --check config.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "iconv-lite": "^0.6.3",
+    "playwright-core": "^1.49.0"
+  }
+}
