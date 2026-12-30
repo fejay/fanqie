@@ -42,7 +42,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; Flutter 应用主体
 Source: "{#ReleaseDir}\fanqie_uploader.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ReleaseDir}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#ReleaseDir}\native_assets.json"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#ReleaseDir}\native_assets.json"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 ; 启动时加载的原生模块（main.cpp 调用其 EntryPoint 导出）
 Source: "{#ReleaseDir}\fs.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ReleaseDir}\data\*"; DestDir: "{app}\data"; Flags: ignoreversion recursesubdirs createallsubdirs
