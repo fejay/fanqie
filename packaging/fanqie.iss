@@ -4,7 +4,10 @@
 
 #define AppName "番茄小说批量上传"
 #define AppNameEn "FanqieUploader"
-#define AppVersion "1.0.18"
+; 版本号可被命令行覆盖，便于 CI 按 tag 打包：iscc /DAppVersion=1.2.3 packaging\fanqie.iss
+#ifndef AppVersion
+  #define AppVersion "1.0.18"
+#endif
 #define ReleaseDir "..\build\windows\x64\runner\Release"
 #define EngineDir "..\engine"
 
