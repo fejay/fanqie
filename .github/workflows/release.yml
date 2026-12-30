@@ -101,3 +101,64 @@ jobs:
         with:
           files: dist/FanqieUploader-Setup-*.exe
           generate_release_notes: true
+
+  macos-app:
+    name: 构建 macOS 应用
+    runs-on: macos-latest
+    needs: windows-installer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.6'
+          channel: stable
+          cache: true
+
+      - name: 拉取依赖
+        run: flutter pub get
+
+      - name: 构建 macOS 客户端
+        run: flutter build macos --release
+
+      - name: 解析版本号
+        id: version
+        run: |
+          v="${{ github.event.inputs.version }}"
+          if [ -z "$v" ] && [ "${{ github.ref_type }}" = "tag" ]; then
+            v="${GITHUB_REF_NAME#v}"
+          fi
+          if [ -z "$v" ]; then
+            v=$(grep -m1 '^version:' pubspec.yaml | sed -E 's/version: *([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          fi
+          echo "本次打包版本号：$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: 打包 dmg 与 zip
+        run: |
+          mkdir -p dist
+          APP="build/macos/Build/Products/Release/FanqieUploader.app"
+          if [ ! -d "$APP" ]; then
+            echo "未找到 $APP"
+            ls -R build/macos/Build/Products | head -50
+            exit 1
+          fi
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "dist/FanqieUploader-${{ steps.version.outputs.version }}-macos.zip"
+          hdiutil create -volname "FanqieUploader" -srcfolder "$APP" -ov -format UDZO "dist/FanqieUploader-${{ steps.version.outputs.version }}-macos.dmg"
+
+      - name: 上传 macOS 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: FanqieUploader-macos-${{ steps.version.outputs.version }}
+          path: |
+            dist/*-macos.zip
+            dist/*-macos.dmg
+          if-no-files-found: error
+
+      - name: 追加到 Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*-macos.zip
+            dist/*-macos.dmg

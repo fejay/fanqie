@@ -53,7 +53,9 @@ class EngineProcess {
     }
 
     // 优先使用安装包内嵌的 node 运行时，未打包（开发环境）时回退系统 PATH
-    final bundledNode = File(p.join(engineDir.path, 'runtime', 'node.exe'));
+    final bundledNode = File(
+      p.join(engineDir.path, 'runtime', Platform.isWindows ? 'node.exe' : 'node'),
+    );
     final nodeExecutable = bundledNode.existsSync() ? bundledNode.path : 'node';
 
     try {
