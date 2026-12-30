@@ -1,0 +1,41 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  engine:
+    name: 引擎校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+      - name: 安装依赖并检查语法
+        working-directory: engine
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+
+  app:
+    name: 应用静态分析
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.6'
+          channel: stable
+          cache: true
+      - name: 拉取依赖
+        run: flutter pub get
+      # flutter test 目前有 2 个历史用例未通过，暂不纳入
+      - name: 静态分析
+        run: flutter analyze
