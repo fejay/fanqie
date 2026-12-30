@@ -53,6 +53,18 @@ jobs:
       - name: 安装 Inno Setup
         run: choco install innosetup -y --no-progress
 
+      - name: 补齐中文语言包
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "C:\Program Files (x86)\Inno Setup*\ISCC.exe", "C:\Program Files\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $iscc) { throw "未找到 ISCC.exe，Inno Setup 安装可能失败" }
+          $target = Join-Path (Split-Path $iscc) "Languages\ChineseSimplified.isl"
+          Copy-Item "packaging\Languages\ChineseSimplified.isl" $target -Force
+          Write-Host "编译器路径：$iscc（版本 $(Get-Item $iscc | ForEach-Object { $_.VersionInfo.FileVersion })）"
+          Write-Host "语言包写入：$target"
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: 解析版本号
         id: version
         shell: pwsh
@@ -71,11 +83,7 @@ jobs:
       - name: 打包安装程序
         shell: pwsh
         run: |
-          $iscc = Get-ChildItem "C:\Program Files (x86)\Inno Setup*\ISCC.exe", "C:\Program Files\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue |
-            Select-Object -First 1 -ExpandProperty FullName
-          if (-not $iscc) { throw "未找到 ISCC.exe，Inno Setup 安装可能失败" }
-          Write-Host "使用编译器：$iscc"
-          & $iscc "/DAppVersion=${{ steps.version.outputs.version }}" packaging\fanqie.iss
+          & $env:ISCC "/DAppVersion=${{ steps.version.outputs.version }}" packaging\fanqie.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: 上传安装包
